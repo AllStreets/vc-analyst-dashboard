@@ -39,6 +39,15 @@ npm run dev
 
 Visit http://localhost:5173
 
+## Testing and Building
+
+Run these from the repository root.
+
+```bash
+npm test        # backend tests (node's built-in runner); exits non-zero on failure
+npm run build   # installs frontend dependencies from the lockfile, then builds to frontend/dist
+```
+
 ## Deployment
 
 Frontend: Deploy to Vercel
