@@ -1,0 +1,9 @@
+{
+  "name": "vc-analyst-dashboard",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node --test \"backend/test/*.test.js\"",
+    "build": "npm --prefix frontend ci && npm --prefix frontend run build"
+  }
+}
