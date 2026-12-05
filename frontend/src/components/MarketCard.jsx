@@ -10,6 +10,7 @@ import {
   Legend,
   ResponsiveContainer,
 } from 'recharts'
+import { parseMarketValue, formatMarketValue } from '../utils/marketValue.js'
 
 const chartConfig = {
   margin: { top: 5, right: 30, left: 0, bottom: 5 },
@@ -23,7 +24,7 @@ const CustomTooltip = ({ active, payload }) => {
       <div className="bg-dark-lighter border border-gray-600 rounded p-2">
         {payload.map((entry, index) => (
           <p key={index} style={{ color: entry.color }} className="text-xs">
-            {entry.name}: ${entry.value}M
+            {entry.name}: {formatMarketValue(entry.value)}
           </p>
         ))}
       </div>
@@ -67,13 +68,17 @@ export default function MarketCard({ data, confidence }) {
     return projection
   }
 
-  // Market sizing chart data
+  const tam = parseMarketValue(data?.tam)
+  const sam = parseMarketValue(data?.sam)
+  const som = parseMarketValue(data?.som)
+
+  // Market sizing chart data, all in $M
   const marketSizeData = [
     {
       name: 'Market Size',
-      TAM: parseFloat(data?.tam) || 0,
-      SAM: parseFloat(data?.sam) || 0,
-      SOM: parseFloat(data?.som) || 0,
+      TAM: tam ?? 0,
+      SAM: sam ?? 0,
+      SOM: som ?? 0,
     },
   ]
 
@@ -89,15 +94,15 @@ export default function MarketCard({ data, confidence }) {
         <div className="grid grid-cols-3 gap-3">
           <div className="bg-dark rounded-lg p-3 text-center border border-gray-700">
             <p className="text-xs text-gray-400 uppercase tracking-wide">TAM</p>
-            <p className="text-lg font-bold text-market">${data?.tam || 'N/A'}M</p>
+            <p className="text-lg font-bold text-market">{formatMarketValue(tam)}</p>
           </div>
           <div className="bg-dark rounded-lg p-3 text-center border border-gray-700">
             <p className="text-xs text-gray-400 uppercase tracking-wide">SAM</p>
-            <p className="text-lg font-bold text-market">${data?.sam || 'N/A'}M</p>
+            <p className="text-lg font-bold text-market">{formatMarketValue(sam)}</p>
           </div>
           <div className="bg-dark rounded-lg p-3 text-center border border-gray-700">
             <p className="text-xs text-gray-400 uppercase tracking-wide">SOM</p>
-            <p className="text-lg font-bold text-market">${data?.som || 'N/A'}M</p>
+            <p className="text-lg font-bold text-market">{formatMarketValue(som)}</p>
           </div>
         </div>
 
