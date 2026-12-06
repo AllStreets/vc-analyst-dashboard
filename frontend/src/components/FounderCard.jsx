@@ -24,7 +24,7 @@ const ExperienceTooltip = ({ active, payload }) => {
           {payload[0].payload.name}
         </p>
         <p style={{ color: '#7c3aed' }} className="text-xs">
-          Experience: {payload[0].value} years
+          Experience: {payload[0].payload.estimated ? '~' : ''}{payload[0].value} years{payload[0].payload.estimated ? ' (estimate)' : ''}
         </p>
       </div>
     )
@@ -62,7 +62,11 @@ export default function FounderCard({ data, confidence }) {
   const experienceData = team.map((member) => ({
     name: `${member.name.split(' ')[0]} (${member.title?.split(' ')[0] || 'Team'})`,
     experience: extractExperience(member),
+    estimated: !(member.experience && /\d+/.test(member.experience)),
   }))
+  // Values come from the stated experience when it has a number; otherwise
+  // they are guesses from keywords or job title, so say so.
+  const hasEstimates = team.some((m) => !(m.experience && /\d+/.test(m.experience)))
 
   return (
     <div className="card border-founder hover-lift">
@@ -88,6 +92,11 @@ export default function FounderCard({ data, confidence }) {
         {experienceData.length > 0 && (
           <div className="mt-4">
             <p className="text-xs text-gray-400 uppercase tracking-wide mb-3">Experience Timeline</p>
+            {hasEstimates && (
+              <p className="text-xs text-gray-500 mb-2">
+                Estimated years: where no experience is stated, values are inferred from background and title.
+              </p>
+            )}
             <ResponsiveContainer width="100%" height={Math.max(200, experienceData.length * 50)}>
               <BarChart
                 data={experienceData}
