@@ -18,7 +18,9 @@ Return a JSON response with EXACTLY this structure (no additional fields):
         "name": "Competitor Name",
         "description": "Brief description",
         "positioning": "Market positioning",
-        "threatLevel": 1-10
+        "threatLevel": 1-10,
+        "marketSize": 1-10 (relative size of the competitor's addressable market or customer base, as a number),
+        "featureCompleteness": 1-10 (how complete the competitor's product is, as a number)
       }
     ],
     "differentiation": "What makes this startup unique",
