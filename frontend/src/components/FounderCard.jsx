@@ -58,9 +58,26 @@ export default function FounderCard({ data, confidence }) {
     return 5
   }
 
+  const getInitials = (name) =>
+    (name || '')
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((p) => p[0].toUpperCase())
+      .join('') || '?'
+
+  const tr = data?.trackRecordCounts || {}
+  const counts = [
+    ['Exits', tr.exits],
+    ['Failures', tr.failures],
+    ['Years', tr.years],
+  ]
+    .filter(([, v]) => v !== undefined && v !== null && v !== '' && !Number.isNaN(Number(v)))
+    .map(([label, v]) => ({ label, value: Number(v) }))
+
   // Build experience timeline data
   const experienceData = team.map((member) => ({
-    name: `${member.name.split(' ')[0]} (${member.title?.split(' ')[0] || 'Team'})`,
+    name: `${(member.name || 'Team').split(' ')[0]} (${member.title?.split(' ')[0] || 'Team'})`,
     experience: extractExperience(member),
     estimated: !(member.experience && /\d+/.test(member.experience)),
   }))
@@ -123,9 +140,27 @@ export default function FounderCard({ data, confidence }) {
                 className="p-3 bg-dark rounded-lg border border-gray-700 cursor-pointer hover:border-founder transition-colors"
               >
                 <div className="flex items-start justify-between">
+                  <div
+                    aria-hidden="true"
+                    className="w-10 h-10 mr-3 rounded-full bg-dark-lighter border border-founder text-founder font-semibold flex items-center justify-center flex-shrink-0"
+                  >
+                    {getInitials(member.name)}
+                  </div>
                   <div className="flex-1">
-                    <h4 className="font-semibold text-white">{member.name}</h4>
-                    <p className="text-sm text-founder font-semibold">{member.title}</p>
+                    <h4 className="font-semibold text-white">{member.name || 'Unnamed'}</h4>
+                    {member.title && <p className="text-sm text-founder font-semibold">{member.title}</p>}
+                    {Array.isArray(member.skills) && member.skills.length > 0 && (
+                      <div className="flex flex-wrap gap-1 mt-2">
+                        {member.skills.map((skill, i) => (
+                          <span
+                            key={i}
+                            className="text-xs text-gray-300 bg-dark-lighter border border-gray-600 rounded-full px-2 py-0.5"
+                          >
+                            {skill}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 </div>
                 {expandedMember === idx && (
@@ -141,9 +176,20 @@ export default function FounderCard({ data, confidence }) {
           )}
         </div>
 
-        {data?.trackRecord && (
+        {(data?.trackRecord || counts.length > 0) && (
           <div className="bg-dark rounded-lg p-3 border border-gray-700 mt-3">
-            <p className="text-sm text-gray-300">{data.trackRecord}</p>
+            <p className="text-xs text-gray-400 uppercase tracking-wide mb-2">Track Record</p>
+            {counts.length > 0 && (
+              <div className="grid grid-cols-3 gap-2 mb-2">
+                {counts.map((c) => (
+                  <div key={c.label} className="text-center">
+                    <p className="text-lg font-bold text-founder">{c.value}</p>
+                    <p className="text-xs text-gray-400">{c.label}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+            {data?.trackRecord && <p className="text-sm text-gray-300">{data.trackRecord}</p>}
           </div>
         )}
 

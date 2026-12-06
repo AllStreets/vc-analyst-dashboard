@@ -40,10 +40,12 @@ Return a JSON response with EXACTLY this structure (no additional fields):
         "name": "Name",
         "title": "Title",
         "background": "Brief background",
-        "experience": "X years in industry"
+        "experience": "X years in industry",
+        "skills": ["Skill 1", "Skill 2", "Skill 3"]
       }
     ],
     "trackRecord": "Success/failure summary",
+    "trackRecordCounts": { "exits": 0, "failures": 0, "years": 0 },
     "domainExpertise": "Match to market",
     "founderMarketFit": 1-10
   },
