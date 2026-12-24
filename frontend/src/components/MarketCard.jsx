@@ -11,6 +11,7 @@ import {
   ResponsiveContainer,
 } from 'recharts'
 import { parseMarketValue, formatMarketValue } from '../utils/marketValue.js'
+import ConfidenceBadge from './ConfidenceBadge'
 
 const chartConfig = {
   margin: { top: 5, right: 30, left: 0, bottom: 5 },
@@ -86,9 +87,9 @@ export default function MarketCard({ data, confidence }) {
 
   return (
     <div className="card border-market hover-lift">
-      <div className="card-header gradient-header-market flex items-center justify-between">
+      <div className="card-header gradient-header-market flex flex-wrap items-center justify-between gap-3">
         <h2>Market Sizing</h2>
-        <span className="text-sm font-normal opacity-90">{confidence}</span>
+        <ConfidenceBadge level={confidence} />
       </div>
       <div className="card-content space-y-6">
         <div className="grid grid-cols-3 gap-3">
