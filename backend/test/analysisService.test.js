@@ -38,12 +38,19 @@ test('extracts JSON from a wrapped model reply', async () => {
 });
 
 test('caches results per startup name', async () => {
-  reply = '{"n":1}';
+  const complete = (tam) =>
+    JSON.stringify({
+      competitive: { differentiation: 'Faster' },
+      market: { tam },
+      founder: { trackRecord: 'One exit' },
+      thesis: { recommendation: 'go' },
+    });
+  reply = complete('$1B');
   const before = calls.length;
   await analyzeStartup('CacheCo');
-  reply = '{"n":2}';
+  reply = complete('$2B');
   const again = await analyzeStartup('CacheCo');
-  assert.equal(again.n, 1);
+  assert.equal(again.market.tam, '$1B');
   assert.equal(calls.length, before + 1);
 });
 
