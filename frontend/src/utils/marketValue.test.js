@@ -1,5 +1,5 @@
-// Run with: node --test frontend/src/utils/marketValue.test.js
-import test from 'node:test'
+// Run with: npm test (from frontend/)
+import { test } from 'vitest'
 import assert from 'node:assert/strict'
 import { parseMarketValue, formatMarketValue } from './marketValue.js'
 
