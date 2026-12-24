@@ -11,6 +11,7 @@ import {
   ResponsiveContainer,
 } from 'recharts'
 import { parseMarketValue, formatMarketValue } from '../utils/marketValue.js'
+import { projectGrowth } from '../utils/growthProjection.js'
 
 const chartConfig = {
   margin: { top: 5, right: 30, left: 0, bottom: 5 },
@@ -52,22 +53,6 @@ const GrowthTooltip = ({ active, payload }) => {
 export default function MarketCard({ data, confidence }) {
   const segments = data?.segments || []
 
-  // Generate 5-year growth projection using CAGR
-  const generateGrowthProjection = () => {
-    const cagr = parseFloat(data?.cagr) || 20
-    const startYear = new Date().getFullYear()
-    const projection = []
-
-    for (let i = 0; i < 5; i++) {
-      const growth = Math.pow(1 + cagr / 100, i) * 100
-      projection.push({
-        year: startYear + i,
-        growth: parseFloat(growth.toFixed(1)),
-      })
-    }
-    return projection
-  }
-
   const tam = parseMarketValue(data?.tam)
   const sam = parseMarketValue(data?.sam)
   const som = parseMarketValue(data?.som)
@@ -82,7 +67,8 @@ export default function MarketCard({ data, confidence }) {
     },
   ]
 
-  const growthData = generateGrowthProjection()
+  // 5-year growth projection using CAGR
+  const growthData = projectGrowth(data?.cagr, new Date().getFullYear())
 
   return (
     <div className="card border-market hover-lift">

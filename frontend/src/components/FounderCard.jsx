@@ -9,6 +9,7 @@ import {
   Legend,
   ResponsiveContainer,
 } from 'recharts'
+import { buildExperienceData } from '../utils/experience.js'
 
 const chartConfig = {
   margin: { top: 5, right: 30, left: 150, bottom: 5 },
@@ -36,28 +37,6 @@ export default function FounderCard({ data, confidence }) {
   const [expandedMember, setExpandedMember] = useState(null)
   const team = data?.team || []
 
-  // Extract years of experience from team members
-  const extractExperience = (member) => {
-    // Try to parse from experience field first
-    if (member.experience) {
-      const match = member.experience.match(/(\d+)/)
-      if (match) return parseInt(match[1])
-    }
-    // Try to estimate from background keywords
-    if (member.background) {
-      if (member.background.includes('decades')) return 20
-      if (member.background.includes('20+ years')) return 20
-      if (member.background.includes('15+ years')) return 15
-      if (member.background.includes('10+ years')) return 10
-      if (member.background.includes('experienced')) return 8
-      if (member.background.includes('founder')) return 10
-    }
-    // Default based on title
-    if (member.title?.includes('CEO') || member.title?.includes('Founder')) return 10
-    if (member.title?.includes('CTO') || member.title?.includes('VP')) return 8
-    return 5
-  }
-
   const getInitials = (name) =>
     (name || '')
       .split(/\s+/)
@@ -76,14 +55,10 @@ export default function FounderCard({ data, confidence }) {
     .map(([label, v]) => ({ label, value: Number(v) }))
 
   // Build experience timeline data
-  const experienceData = team.map((member) => ({
-    name: `${(member.name || 'Team').split(' ')[0]} (${member.title?.split(' ')[0] || 'Team'})`,
-    experience: extractExperience(member),
-    estimated: !(member.experience && /\d+/.test(member.experience)),
-  }))
+  const experienceData = buildExperienceData(team)
   // Values come from the stated experience when it has a number; otherwise
   // they are guesses from keywords or job title, so say so.
-  const hasEstimates = team.some((m) => !(m.experience && /\d+/.test(m.experience)))
+  const hasEstimates = experienceData.some((d) => d.estimated)
 
   return (
     <div className="card border-founder hover-lift">
