@@ -52,6 +52,7 @@ Return a JSON response with EXACTLY this structure (no additional fields):
   "thesis": {
     "recommendation": "go" or "no-go" or "watch",
     "confidence": 1-100,
+    "riskLevel": "low" or "medium" or "high" (overall investment risk),
     "highlights": ["Highlight 1", "Highlight 2", "Highlight 3"],
     "risks": ["Risk 1", "Risk 2", "Risk 3"],
     "oneLiner": "One sentence investment thesis"

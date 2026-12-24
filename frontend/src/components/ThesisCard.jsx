@@ -1,3 +1,43 @@
+const RISK_LEVELS = {
+  low: { label: 'Low', value: 1, bar: 'bg-green-500', text: 'text-green-400' },
+  medium: { label: 'Medium', value: 2, bar: 'bg-yellow-500', text: 'text-yellow-400' },
+  high: { label: 'High', value: 3, bar: 'bg-red-500', text: 'text-red-400' },
+}
+
+function RiskGauge({ level }) {
+  const risk = RISK_LEVELS[String(level ?? '').trim().toLowerCase()]
+  // A meter needs a value, so an unrated gauge is left as plain text
+  const meterProps = risk
+    ? {
+        role: 'meter',
+        'aria-label': 'Risk level',
+        'aria-valuemin': 1,
+        'aria-valuemax': 3,
+        'aria-valuenow': risk.value,
+        'aria-valuetext': risk.label,
+      }
+    : { 'aria-hidden': true }
+
+  return (
+    <div className="bg-dark rounded-lg p-3 border border-gray-700">
+      <p className="text-xs text-gray-400 uppercase tracking-wide mb-1">Risk Level</p>
+      <div className="flex items-center gap-2">
+        <div {...meterProps} className="flex-1 flex gap-1">
+          {[1, 2, 3].map((step) => (
+            <div
+              key={step}
+              className={`h-2 flex-1 rounded-full ${risk && step <= risk.value ? risk.bar : 'bg-gray-700'}`}
+            ></div>
+          ))}
+        </div>
+        <span className={`text-lg font-bold ${risk ? risk.text : 'text-gray-400'}`}>
+          {risk ? risk.label : 'Not rated'}
+        </span>
+      </div>
+    </div>
+  )
+}
+
 export default function ThesisCard({ data }) {
   const recommendation = data?.recommendation?.toLowerCase() || 'watch'
   const getRecommendationColor = () => {
@@ -27,6 +67,8 @@ export default function ThesisCard({ data }) {
             <p className="text-3xl font-bold text-thesis">{data?.confidence || 0}%</p>
           </div>
         </div>
+
+        <RiskGauge level={data?.riskLevel} />
 
         {data?.oneLiner && (
           <div className="bg-dark rounded-lg p-4 border-l-4 border-thesis">

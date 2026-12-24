@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import SearchBar from './components/SearchBar'
 import Dashboard from './components/Dashboard'
 
@@ -7,7 +7,25 @@ export default function App() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
 
+  const [lastSearch, setLastSearch] = useState('')
+  const [retrying, setRetrying] = useState(false)
+  const loadingRef = useRef(null)
+
+  // The retry button disappears once clicked; keep keyboard focus on the progress message
+  useEffect(() => {
+    if (retrying && loading) {
+      loadingRef.current?.focus()
+      setRetrying(false)
+    }
+  }, [retrying, loading])
+
+  const handleRetry = () => {
+    setRetrying(true)
+    handleSearch(lastSearch)
+  }
+
   const handleSearch = async (startupName) => {
+    setLastSearch(startupName)
     setLoading(true)
     setError(null)
     setAnalysis(null)
@@ -52,11 +70,18 @@ export default function App() {
           <div className="mt-6 p-4 bg-red-900 border border-red-700 rounded-lg text-red-100">
             <p className="font-semibold">Error</p>
             <p>{error}</p>
+            <button
+              type="button"
+              onClick={handleRetry}
+              className="mt-3 px-4 py-2 border border-red-100 rounded-lg font-semibold hover:bg-red-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              Retry
+            </button>
           </div>
         )}
 
         {loading && (
-          <div className="mt-6 p-8 text-center">
+          <div ref={loadingRef} tabIndex={-1} className="mt-6 p-8 text-center focus:outline-none">
             <div className="inline-block">
               <div className="animate-spin h-12 w-12 border-4 border-gray-600 border-t-competitive rounded-full"></div>
             </div>
