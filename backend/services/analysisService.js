@@ -1,11 +1,16 @@
 const { OpenAI } = require('openai');
+const { validateAnalysis } = require('./analysisSchema');
+const { createCache } = require('./cache');
 
 const openai = new OpenAI({
   apiKey: process.env.OPENAI_API_KEY,
 });
 
+const CACHE_TTL_MS = 60 * 60 * 1000;
+const CACHE_MAX_ENTRIES = 100;
+
 // In-memory cache for analyses
-const analysisCache = new Map();
+const analysisCache = createCache({ ttlMs: CACHE_TTL_MS, maxEntries: CACHE_MAX_ENTRIES });
 
 const buildAnalysisPrompt = (startupName) => {
   return `You are a expert VC analyst. Analyze the startup "${startupName}" and provide a comprehensive investment analysis.
@@ -69,9 +74,10 @@ If you cannot find reliable information about this startup, use your best judgme
 const analyzeStartup = async (startupName) => {
   try {
     // Check cache first
-    if (analysisCache.has(startupName)) {
+    const cached = analysisCache.get(startupName);
+    if (cached) {
       console.log(`Cache hit for ${startupName}`);
-      return analysisCache.get(startupName);
+      return cached;
     }
 
     console.log(`Analyzing ${startupName}...`);
@@ -95,10 +101,21 @@ const analyzeStartup = async (startupName) => {
       throw new Error('Could not parse JSON response from OpenAI');
     }
 
-    const analysis = JSON.parse(jsonMatch[0]);
+    let reply;
+    try {
+      reply = JSON.parse(jsonMatch[0]);
+    } catch {
+      throw new Error('Could not parse JSON response from OpenAI');
+    }
 
-    // Cache the result
-    analysisCache.set(startupName, analysis);
+    const { analysis, missing } = validateAnalysis(reply);
+
+    if (missing.length === 0) {
+      analysisCache.set(startupName, analysis);
+    } else {
+      // Not cached, so that searching again can get the full analysis
+      console.log(`Incomplete analysis for ${startupName}, missing: ${missing.join(', ')}`);
+    }
 
     return analysis;
   } catch (error) {
@@ -109,4 +126,6 @@ const analyzeStartup = async (startupName) => {
 
 module.exports = {
   analyzeStartup,
+  CACHE_TTL_MS,
+  CACHE_MAX_ENTRIES,
 };
