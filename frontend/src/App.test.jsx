@@ -90,4 +90,22 @@ describe('search flow', () => {
 
     expect(await screen.findByText('Network down')).toBeTruthy()
   })
+
+  it('re-runs the same search when Retry is clicked', async () => {
+    const d = deferred()
+    global.fetch.mockRejectedValueOnce(new Error('Network down')).mockReturnValueOnce(d.promise)
+    render(<App />)
+    await userEvent.type(screen.getByPlaceholderText(placeholder), 'Stripe')
+    await userEvent.click(screen.getByRole('button', { name: 'Analyze' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Retry' }))
+
+    expect(global.fetch).toHaveBeenCalledTimes(2)
+    expect(global.fetch.mock.calls[1]).toEqual(global.fetch.mock.calls[0])
+    expect(screen.queryByText('Network down')).toBeNull()
+    expect(document.activeElement.textContent).toBe('Analyzing startup...')
+
+    d.resolve({ ok: true, json: async () => ({ name: 'Stripe' }) })
+    await screen.findByTestId('dashboard')
+    expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull()
+  })
 })

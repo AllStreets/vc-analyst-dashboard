@@ -42,10 +42,32 @@ const toAxisValue = (value) => {
   return Number.isFinite(n) ? n : null
 }
 
+const THREAT_FILTERS = [
+  { key: 'all', label: 'All' },
+  { key: 'high', label: 'High (7–10)' },
+  { key: 'medium', label: 'Medium (4–6)' },
+  { key: 'low', label: 'Low (1–3)' },
+]
+
+// Same bands as the badge colours. Unrated competitors belong to no band.
+const getThreatBand = (level) => {
+  const n = toAxisValue(level)
+  if (n === null) return null
+  if (n >= 7) return 'high'
+  if (n >= 4) return 'medium'
+  return 'low'
+}
+
 export default function CompetitiveCard({ data, confidence }) {
   const [expandedCompetitor, setExpandedCompetitor] = useState(null)
 
+  const [threatFilter, setThreatFilter] = useState('all')
+
   const competitors = Array.isArray(data?.competitors) ? data.competitors : []
+  // Keep each competitor's original index so an expanded card stays expanded
+  const visibleCompetitors = competitors
+    .map((competitor, idx) => ({ competitor, idx }))
+    .filter(({ competitor }) => threatFilter === 'all' || getThreatBand(competitor?.threatLevel) === threatFilter)
 
   // Only competitors with both numeric coordinates can be plotted
   const scatterData = competitors
@@ -100,9 +122,35 @@ export default function CompetitiveCard({ data, confidence }) {
           </div>
         )}
 
+        {competitors.length > 0 && (
+          <div role="group" aria-label="Filter by threat level" className="mb-3">
+            <p className="text-xs text-gray-400 uppercase tracking-wide mb-2">Threat Level</p>
+            <div className="flex flex-wrap gap-2">
+              {THREAT_FILTERS.map(({ key, label }) => (
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={threatFilter === key}
+                  onClick={() => setThreatFilter(key)}
+                  className={`text-xs border rounded-full px-3 py-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-competitive ${
+                    threatFilter === key
+                      ? 'bg-gray-700 border-competitive text-white'
+                      : 'bg-dark border-gray-600 text-gray-300 hover:border-competitive'
+                  }`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         <div className="space-y-3">
+          {competitors.length > 0 && visibleCompetitors.length === 0 && (
+            <p role="status" className="text-gray-400">No competitors at this threat level</p>
+          )}
           {competitors.length > 0 ? (
-            competitors.map((competitor, idx) => (
+            visibleCompetitors.map(({ competitor, idx }) => (
               <div
                 key={idx}
                 onClick={() => setExpandedCompetitor(expandedCompetitor === idx ? null : idx)}
