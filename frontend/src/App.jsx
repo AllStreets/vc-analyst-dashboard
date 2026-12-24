@@ -6,8 +6,10 @@ export default function App() {
   const [analysis, setAnalysis] = useState(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState(null)
+  const [lastSearch, setLastSearch] = useState('')
 
   const handleSearch = async (startupName) => {
+    setLastSearch(startupName)
     setLoading(true)
     setError(null)
     setAnalysis(null)
@@ -49,9 +51,16 @@ export default function App() {
         <SearchBar onSearch={handleSearch} disabled={loading} />
 
         {error && (
-          <div className="mt-6 p-4 bg-red-900 border border-red-700 rounded-lg text-red-100">
+          <div role="alert" className="mt-6 p-4 bg-red-900 border border-red-700 rounded-lg text-red-100">
             <p className="font-semibold">Error</p>
             <p>{error}</p>
+            <button
+              type="button"
+              onClick={() => handleSearch(lastSearch)}
+              className="mt-3 px-4 py-2 rounded-lg border border-red-100 text-white font-semibold hover:bg-red-700"
+            >
+              Retry
+            </button>
           </div>
         )}
 

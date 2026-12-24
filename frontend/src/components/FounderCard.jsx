@@ -9,6 +9,7 @@ import {
   Legend,
   ResponsiveContainer,
 } from 'recharts'
+import ConfidenceBadge from './ConfidenceBadge'
 
 const chartConfig = {
   margin: { top: 5, right: 30, left: 150, bottom: 5 },
@@ -87,9 +88,9 @@ export default function FounderCard({ data, confidence }) {
 
   return (
     <div className="card border-founder hover-lift">
-      <div className="card-header gradient-header-founder flex items-center justify-between">
+      <div className="card-header gradient-header-founder flex flex-wrap items-center justify-between gap-3">
         <h2>Founder Evaluation</h2>
-        <span className="text-sm font-normal opacity-90">{confidence}</span>
+        <ConfidenceBadge level={confidence} />
       </div>
       <div className="card-content space-y-6">
         <div className="bg-dark rounded-lg p-3 border border-gray-700">

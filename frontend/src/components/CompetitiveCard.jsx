@@ -9,6 +9,7 @@ import {
   Tooltip,
   ResponsiveContainer,
 } from 'recharts'
+import ConfidenceBadge from './ConfidenceBadge'
 
 const chartConfig = {
   margin: { top: 10, right: 30, left: 10, bottom: 25 },
@@ -63,9 +64,9 @@ export default function CompetitiveCard({ data, confidence }) {
 
   return (
     <div className="card border-competitive hover-lift">
-      <div className="card-header gradient-header-competitive flex items-center justify-between">
+      <div className="card-header gradient-header-competitive flex flex-wrap items-center justify-between gap-3">
         <h2>Competitive Intelligence</h2>
-        <span className="text-sm font-normal opacity-90">{confidence}</span>
+        <ConfidenceBadge level={confidence} />
       </div>
       <div className="card-content">
         <p className="text-gray-400 mb-4">{data?.differentiation || 'Market positioning analysis'}</p>

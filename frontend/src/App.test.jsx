@@ -90,4 +90,27 @@ describe('search flow', () => {
 
     expect(await screen.findByText('Network down')).toBeTruthy()
   })
+
+  it('retries the last search and shows the dashboard', async () => {
+    global.fetch
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ name: 'Figma' }) })
+      .mockRejectedValueOnce(new Error('Network down'))
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ name: 'Stripe' }) })
+    render(<App />)
+    const input = screen.getByPlaceholderText(placeholder)
+    await userEvent.type(input, 'Figma{Enter}')
+    await screen.findByTestId('dashboard')
+    await userEvent.type(input, 'Stripe{Enter}')
+    const retry = await screen.findByRole('button', { name: 'Retry' })
+
+    // Unsubmitted typing must not change what is retried
+    await userEvent.type(input, 'OpenAI')
+    retry.focus()
+    await userEvent.keyboard('{Enter}')
+
+    expect((await screen.findByTestId('dashboard')).textContent).toBe('Stripe')
+    expect(global.fetch).toHaveBeenCalledTimes(3)
+    expect(global.fetch.mock.calls[2]).toEqual(global.fetch.mock.calls[1])
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
 })
